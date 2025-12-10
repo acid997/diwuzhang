@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五个数据可视化图表网站</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .theme-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .theme-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .chart-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            padding: 15px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.active {
+            background: #2c3e50;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .chart-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .chart-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #4a90e2;
+            padding-bottom: 10px;
+        }
+        
+        .chart-container {
+            height: 400px;
+            width: 100%;
+        }
+        
+        .data-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #4a90e2;
+        }
+        
+        .summary-item {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .chart-nav {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+        
+        /* 深色主题 */
+        .dark-theme {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+        
+        .dark-theme .control-panel,
+        .dark-theme .chart-section {
+            background: rgba(52, 73, 94, 0.95);
+            color: #ecf0f1;
+        }
+        
+        .dark-theme .chart-title {
+            color: #ecf0f1;
+        }
+        
+        .dark-theme .data-summary {
+            background: rgba(44, 62, 80, 0.8);
+            color: #ecf0f1;
+        }
+        
+        /* 浅色主题 */
+        .light-theme {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .light-theme .control-panel,
+        .light-theme .chart-section {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+    </style>
+</head>
+<body class="default-theme">
+    <div class="container">
+        <div class="header">
+            <h1>📊 五个数据可视化图表</h1>
+            <p>基于Jupyter notebook的交互式数据可视化网站</p>
+        </div>
+        
+        <div class="control-panel">
+            <div class="theme-selector">
+                <button class="theme-btn" onclick="changeTheme('default-theme')" style="background: #667eea; color: white;">默认主题</button>
+                <button class="theme-btn" onclick="changeTheme('dark-theme')" style="background: #2c3e50; color: white;">深色主题</button>
+                <button class="theme-btn" onclick="changeTheme('light-theme')" style="background: #f5f7fa; color: #333;">浅色主题</button>
+            </div>
+            
+            <div class="chart-nav">
+                <button class="nav-btn active" onclick="showChart(0)">1. 智能产品销量对比</button>
+                <button class="nav-btn" onclick="showChart(1)">2. 各平台用户分布</button>
+                <button class="nav-btn" onclick="showChart(2)">3. 流量来源分析</button>
+                <button class="nav-btn" onclick="showChart(3)">4. 股票价格分析</button>
+                <button class="nav-btn" onclick="showChart(4)">5. 大学招生统计</button>
+            </div>
+        </div>
+        
+        <div class="charts-container">
+            <!-- 图表1: 智能产品销量对比 -->
+            <div class="chart-section" id="chart1">
+                <h2 class="chart-title">智能手表 & 蓝牙耳机季度销量对比</h2>
+                <div class="chart-container" id="productSalesChart"></div>
+                <div class="data-summary">
+                    <div class="summary-item"><strong>智能手表总销量:</strong> 580万台</div>
+                    <div class="summary-item"><strong>蓝牙耳机总销量:</strong> 850万台</div>
+                    <div class="summary-item"><strong>最佳销售季度:</strong> 第四季度</div>
+                </div>
+            </div>
+            
+            <!-- 图表2: 各平台用户分布 -->
+            <div class="chart-section" id="chart2" style="display: none;">
+                <h2 class="chart-title">各平台男性/女性用户分布</h2>
+                <div class="chart-container" id="userDistributionChart"></div>
+                <div class="data-summary">
+                    <div class="summary-item"><strong>男性用户最多平台:</strong> 知乎(60万)</div>
+                    <div class="summary-item"><strong>女性用户最多平台:</strong> 小红书(70万)</div>
+                    <div class="summary-item"><strong>男女比例最均衡:</strong> 抖音(各50万)</div>
+                </div>
+            </div>
+            
+            <!-- 图表3: 流量来源分析 -->
+            <div class="chart-section" id="chart3" style="display: none;">
+                <h2 class="chart-title">2023-2024年流量来源与月度访问量</h2>
+                <div class="chart-container" id="trafficAnalysisChart"></div>
+                <div class="data-summary">
+                    <div class="summary-item"><strong>2023年主要来源:</strong> 搜索引擎(40%)</div>
+                    <div class="summary-item"><strong>2024年主要来源:</strong> 社交媒体(40%)</div>
+                    <div class="summary-item"><strong>最高访问量:</strong> 六月(280万)</div>
+                </div>
+            </div>
+            
+            <!-- 图表4: 股票价格分析 -->
+            <div class="chart-section" id="chart4" style="display: none;">
+                <h2 class="chart-title">某股票月度价格与成交量分析</h2>
+                <div class="chart-container" id="stockAnalysisChart"></div>
+                <div class="data-summary">
+                    <div class="summary-item"><strong>最高股价:</strong> 135元(六月)</div>
+                    <div class="summary-item"><strong>最高成交量:</strong> 300万股(六月)</div>
+                    <div class="summary-item"><strong>最大涨幅:</strong> 三月到六月(+20元)</div>
+                </div>
+            </div>
+            
+            <!-- 图表5: 大学招生统计 -->
+            <div class="chart-section" id="chart5" style="display: none;">
+                <h2 class="chart-title">大学年度招生人数统计</h2>
+                <div class="chart-container" id="collegeEnrollmentChart"></div>
+                <div class="data-summary">
+                    <div class="summary-item"><strong>2024年总招生:</strong> 24000人</div>
+                    <div class="summary-item"><strong>工学院招生最多:</strong> 8000人</div>
+                    <div class="summary-item"><strong>年平均增长率:</strong> 6.7%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 主题切换功能
+        function changeTheme(themeName) {
+            document.body.className = themeName;
+        }
+        
+        // 图表导航功能
+        function showChart(chartIndex) {
+            // 隐藏所有图表
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('chart' + i).style.display = 'none';
+                document.querySelectorAll('.nav-btn')[i-1].classList.remove('active');
+            }
+            
+            // 显示选中的图表
+            document.getElementById('chart' + (chartIndex + 1)).style.display = 'block';
+            document.querySelectorAll('.nav-btn')[chartIndex].classList.add('active');
+        }
+        
+        // 图表1: 智能产品销量对比
+        const productSalesData = [
+            {
+                x: ['第一季度', '第二季度', '第三季度', '第四季度'],
+                y: [120, 150, 130, 180],
+                type: 'bar',
+                name: '智能手表(万台)',
+                marker: {color: '#00CED1'}
+            },
+            {
+                x: ['第一季度', '第二季度', '第三季度', '第四季度'],
+                y: [200, 180, 220, 250],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: '蓝牙耳机(万台)',
+                line: {color: '#32CD32', width: 3},
+                marker: {size: 8}
+            }
+        ];
+        
+        const productSalesLayout = {
+            title: {text: '智能产品季度销量对比', font: {size: 18}},
+            xaxis: {title: '季度'},
+            yaxis: {title: '销量(万台)'},
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {family: 'Arial'}
+        };
+        
+        // 图表2: 各平台用户分布
+        const userDistributionData = [
+            {
+                y: ['微博', 'B站', '抖音', '小红书', '知乎'],
+                x: [55, 45, 50, 30, 60],
+                type: 'bar',
+                name: '男性用户(百万)',
+                orientation: 'h',
+                marker: {color: '#4169E1'}
+            },
+            {
+                y: ['微博', 'B站', '抖音', '小红书', '知乎'],
+                x: [45, 55, 50, 70, 40],
+                type: 'bar',
+                name: '女性用户(百万)',
+                orientation: 'h',
+                marker: {color: '#FF69B4'}
+            }
+        ];
+        
+        const userDistributionLayout = {
+            title: {text: '各平台用户性别分布', font: {size: 18}},
+            barmode: 'group',
+            xaxis: {title: '用户数(百万)'},
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {family: 'Arial'}
+        };
+        
+        // 图表3: 流量来源分析
+        const trafficAnalysisData = [
+            {
+                labels: ['直接访问', '搜索引擎', '社交媒体', '推荐链接'],
+                values: [20, 40, 30, 10],
+                type: 'pie',
+                name: '2023年流量来源',
+                domain: {x: [0, 0.45], y: [0, 0.5]},
+                marker: {colors: ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']}
+            },
+            {
+                labels: ['直接访问', '搜索引擎', '社交媒体', '推荐链接'],
+                values: [15, 35, 40, 10],
+                type: 'pie',
+                name: '2024年流量来源',
+                domain: {x: [0.55, 1], y: [0, 0.5]},
+                marker: {colors: ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728']}
+            },
+            {
+                x: ['一月', '二月', '三月', '四月', '五月', '六月'],
+                y: [1.5, 1.8, 2.2, 2.0, 2.5, 2.8],
+                type: 'bar',
+                name: '月度访问量(百万)',
+                domain: {x: [0, 1], y: [0.6, 1]},
+                marker: {color: '#9467bd'}
+            }
+        ];
+        
+        const trafficAnalysisLayout = {
+            title: {text: '流量来源与月度访问统计', font: {size: 18}},
+            grid: {rows: 2, columns: 2, pattern: 'independent'},
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {family: 'Arial'}
+        };
+        
+        // 图表4: 股票价格分析
+        const stockAnalysisData = [
+            {
+                x: ['一月', '二月', '三月', '四月', '五月', '六月'],
+                y: [100, 105, 115, 110, 120, 135],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: '股价(元)',
+                line: {color: 'red', width: 3},
+                marker: {size: 8}
+            },
+            {
+                x: ['一月', '二月', '三月', '四月', '五月', '六月'],
+                y: [1.2, 1.5, 2.0, 1.8, 2.5, 3.0],
+                type: 'bar',
+                name: '成交量(百万股)',
+                yaxis: 'y2',
+                marker: {color: 'blue'}
+            }
+        ];
+        
+        const stockAnalysisLayout = {
+            title: {text: '股票价格与成交量分析', font: {size: 18}},
+            xaxis: {title: '月份'},
+            yaxis: {title: '股价(元)', side: 'left'},
+            yaxis2: {
+                title: '成交量(百万股)',
+                side: 'right',
+                overlaying: 'y'
+            },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {family: 'Arial'}
+        };
+        
+        // 图表5: 大学招生统计
+        const collegeEnrollmentData = [
+            {
+                x: ['2021年', '2022年', '2023年', '2024年'],
+                y: [20000, 21500, 23000, 24000],
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: '总招生人数',
+                line: {color: 'green', width: 3},
+                marker: {size: 8}
+            },
+            {
+                labels: ['工学院', '文学院', '商学院', '理学院'],
+                values: [8000, 5000, 6000, 4000],
+                type: 'pie',
+                name: '各学院招生占比',
+                domain: {x: [0, 0.45], y: [0, 0.5]},
+                marker: {colors: ['#ff9999', '#66b3ff', '#99ff99', '#ffcc99']}
+            },
+            {
+                x: ['工学院', '文学院', '商学院', '理学院'],
+                y: [8000, 5000, 6000, 4000],
+                type: 'bar',
+                name: '各学院招生人数',
+                domain: {x: [0.55, 1], y: [0, 0.5]},
+                marker: {color: '#ff9999'}
+            }
+        ];
+        
+        const collegeEnrollmentLayout = {
+            title: {text: '大学招生数据统计', font: {size: 18}},
+            grid: {rows: 2, columns: 2, pattern: 'independent'},
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {family: 'Arial'}
+        };
+        
+        // 初始化图表
+        window.onload = function() {
+            Plotly.newPlot('productSalesChart', productSalesData, productSalesLayout, {
+                responsive: true,
+                displayModeBar: true
+            });
+            
+            Plotly.newPlot('userDistributionChart', userDistributionData, userDistributionLayout, {
+                responsive: true,
+                displayModeBar: true
+            });
+            
+            Plotly.newPlot('trafficAnalysisChart', trafficAnalysisData, trafficAnalysisLayout, {
+                responsive: true,
+                displayModeBar: true
+            });
+            
+            Plotly.newPlot('stockAnalysisChart', stockAnalysisData, stockAnalysisLayout, {
+                responsive: true,
+                displayModeBar: true
+            });
+            
+            Plotly.newPlot('collegeEnrollmentChart', collegeEnrollmentData, collegeEnrollmentLayout, {
+                responsive: true,
+                displayModeBar: true
+            });
+        };
+        
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            const charts = ['productSalesChart', 'userDistributionChart', 'trafficAnalysisChart', 'stockAnalysisChart', 'collegeEnrollmentChart'];
+            charts.forEach(chartId => {
+                const chart = document.getElementById(chartId);
+                if (chart.style.display !== 'none') {
+                    Plotly.Plots.resize(chartId);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
